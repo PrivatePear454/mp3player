@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+        "type": "java",
+        "name": "Launch App",
+        "request": "launch",
+        "mainClass": "mp3player.java",
+        "vmArgs": [
+            "--module-path", "/home/jaredc/prog_2_fall/javafx-sdk-28/lib",
+            "--add-modules", "javafx.controls, javafx.base, javafx.media"
+            ]
+        }
+    ]
+}

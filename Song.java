@@ -1,28 +1,27 @@
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
-import javafx.scene.media.media;
-import javafx.scene.media.Mediaplayer;
-
-public class Song {
+import java.io.File;
+// want to copy actual wav file into same directory + add sng file for info
+public class Song(File filename) {
     private String name = null;
     private String album = null;
     private String artist = null;
     private String genre = null;
-    private final String filename;
-    public Song(File fname, String name) {
-        PrintWriter writer = new PrintWriter(name + ".song");
+    private final String fname = filename + ".sng"; 
+    
+    public Song(String name) {
+        try (PrintWriter writer = new PrintWriter(name + ".song");) {
         writer.println("Songfile used in Java mp3 player.");
         writer.println(name + "=title");
         writer.println(artist + "=artist");
         writer.println(album + "=album");
         writer.println(genre + "=genre");
-        filename = name + ".song";
-    }
+        }
+        catch (FileNotFoundException e) {
+            System.out.println("File Error");
+        }
+        }
 
-    public void addSong(File filename) {
-
-    }
     public void editSong(char var, String data) {
         String artist = null;
         String genre = null;
