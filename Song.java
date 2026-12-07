@@ -1,7 +1,7 @@
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.io.File;
-// want to copy actual wav file into same directory + add sng file for info
+
 public class Song(File filename) {
     private String name = null;
     private String album = null;
