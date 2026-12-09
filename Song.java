@@ -1,27 +1,23 @@
-import java.io.FileNotFoundException;
-import java.io.PrintWriter;
-import java.io.File;
-
-public class Song(File filename) {
+public class Song {
     private String name = null;
     private String album = null;
     private String artist = null;
     private String genre = null;
-    private final String fname = filename + ".sng"; 
     
-    public Song(String name) {
-        try (PrintWriter writer = new PrintWriter(name + ".song");) {
-        writer.println("Songfile used in Java mp3 player.");
-        writer.println(name + "=title");
-        writer.println(artist + "=artist");
-        writer.println(album + "=album");
-        writer.println(genre + "=genre");
-        }
-        catch (FileNotFoundException e) {
-            System.out.println("File Error");
-        }
-        }
+    public Song(String name, String album, String artist, String genre) {
+        this.name = name;
+        this.album = album;
+        this.artist = artist;
+        this.genre = genre;
+    }
 
+    public String getInfo(char var) {
+        if (var == 't') return artist;
+        if (var == 'g') return genre;
+        if (var == 'l') return album;
+        if (var == 'n') return name;
+        else return null;
+    }
     public void editSong(char var, String data) {
         String artist = null;
         String genre = null;
@@ -29,20 +25,15 @@ public class Song(File filename) {
         String name = null;
         if (var == 't') {
             artist = data;
-           
         }
         if (var == 'g') {
             genre = data;
-          
         }
         if (var == 'l') {
             album = data;
-           
         }
         if (var == 'n') {
-            name = data;
-           
+            name = data;  
         }
-
-    }
+    } 
 }
