@@ -1,7 +1,7 @@
 {
 "java.project.referencedLibraries": [
     "stdlib.jar"
-    ,"/home/jaredc/prog_2_fall/javafx-sdk-28/lib/*.jar"
+    ,"/home/jaredc/prog_2_fall/javafx-sdk-25/lib/*.jar"
     
 ]
 }

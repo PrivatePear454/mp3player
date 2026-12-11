@@ -1,31 +1,33 @@
 {
     "version": "0.2.0",
     "configurations": [
-        {
-            "type": "java",
-            "name": "Song",
-            "request": "launch",
-            "mainClass": "Song",
-            "projectName": "mp3player_cef0912a"
-        },
+        // {
+        //     "type": "java",
+        //     "name": "Song",
+        //     "request": "launch",
+        //     "mainClass": "Song",
+        //     "projectName": "mp3player_cef0912a"
+        // },
         {
             "type": "java",
             "name": "mp3player",
             "request": "launch",
             "mainClass": "mp3player",
-            "projectName": "mp3player_cef0912a"
-        },
-        {
-            "type": "java",
-            "name": "Run JavaFX",
-            "request": "launch",
-            "mainClass": "Main",
-            "vmArgs": [
-                "--module-path",
-                "/home/jaredc/prog_2_fall/javafx-sdk-28/lib",
-                "--add-modules",
-                "javafx.controls, javafx.base, javafx.media, javafx.scene, javafx.application, javafx.stage"
+            "projectName": "mp3player_cef0912a",
+            "vmArgs": ["--module-path", "/home/jaredc/prog_2_fall/javafx-sdk-25/lib", "--add-modules", "javafx.controls", "javafx.media"
             ]
-        }
+        },
+        // {
+        //     "type": "java",
+        //     "name": "Run JavaFX",
+        //     "request": "launch",
+        //     "mainClass": "Main",
+        //     "vmArgs": [
+        //         "--module-path",
+        //         "/home/jaredc/prog_2_fall/javafx-sdk-25/lib",
+        //         "--add-modules",
+        //         "javafx.controls, javafx.base, javafx.media, javafx.scene, javafx.application, javafx.stage"
+        //     ]
+        // }
     ]
 }

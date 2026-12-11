@@ -32,23 +32,27 @@ public void readList(File filename) {
 
 
 public void addSong(Song song) {
-    try (PrintWriter writer = new PrintWriter("Songs.csv")) {
-        writer.printf("%S,%S,%S,%S,%S", filename, Song.getInfo('t'), genre, album, name);
-    }
-    catch (FileNotFoundException e) {
-        System.err.println("File Write Error in " + filename);
-    }
-    // plist.add(song);
+    plist.add(song);
 }
 public void rmSong(int i) {
     plist.remove(i);
 }
 public void mvSong(int f, int t) {
+    Song tmp1 = plist.get(f);          
+    Song tmp2 = plist.get(t);
+    plist.set(f, tmp2);
+    plist.set(t, tmp1);
 
 }
-public void saveList(File fname) {
-
-
+public void saveList(File fname) {      // name, artist, genre, album, filename
+    for (int i = 0; i < plist.size(); i++)
+        try (PrintWriter writer = new PrintWriter("Songs.csv")) {
+            writer.printf("%S|%S|%S|%S|%S", plist.get(i).getInfo('t'), plist.get(i).getInfo('g'),
+             plist.get(i).getInfo('l'), plist.get(i).getInfo('n'));
+        }
+        catch (FileNotFoundException e) {
+            System.err.println("File Write Error in " + fname);
+        }
 }
 }
 public static void main(String[] args) {
