@@ -5,7 +5,9 @@ import java.util.Scanner;
 public class Playlist {
 // make an arraylist with songs in it    csv file>scanner>string>NEW SONG OBJECT
 ArrayList<Song> plist = new ArrayList<>();
+public Playlist() {
 
+}
 public void readList(File filename) {
     try (Scanner scanner = new Scanner(filename)) {
         while (scanner.hasNextLine()) {
@@ -34,6 +36,7 @@ public void readList(File filename) {
 public void addSong(Song song) {
     plist.add(song);
 }
+
 public void rmSong(int i) {
     plist.remove(i);
 }

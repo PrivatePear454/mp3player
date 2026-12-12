@@ -3,12 +3,14 @@ public class Song {
     private String album = null;
     private String artist = null;
     private String genre = null;
+    private String path = null;
     
-    public Song(String name, String album, String artist, String genre) {
+    public Song(String name, String album, String artist, String genre, String path) {
         this.name = name;
         this.album = album;
         this.artist = artist;
         this.genre = genre;
+        this.path = path;
     }
 
     public String getInfo(char var) {
@@ -16,6 +18,7 @@ public class Song {
         if (var == 'g') return genre;
         if (var == 'l') return album;
         if (var == 'n') return name;
+        if (var == 'p') return path;
         else return null;
     }
     public void editSong(char var, String data) {

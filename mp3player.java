@@ -1,24 +1,45 @@
 import java.io.File;
+import java.util.ArrayList;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 // needs to: take song object, write to csv, each csv is a playlist when saved
 // this needs to: have a view with play pause rewind skip stop also add song/playlist
 public class mp3player extends Application {
     private String path;
     private MediaPlayer player;
     private Media sound;
+    private String Dname;
+    private String Dalbum;
+    private String Dartist;
+    private String Dgenre;
+    private int index;
+    ArrayList<Song> plist = new ArrayList<>();
     @Override 
     public void start(Stage stage) {
-        
+        // new visual stuff goes here
         Button open = new Button("Open");
+        Button play = new Button("Play");
+        Button pause = new Button("Pause");
+        Button stop = new Button("Stop");
+        Button done = new Button("Done");
+        Button edit = new Button("Edit song info");
+        edit.setDisable(true);
+        Button skip = new Button("Skip");
+        Button rw = new Button("Rewind");
+        Label nplaying = new Label("Now Playing: " );
+        Label boxesInfo = new Label("Boxes go: Title, Album, Artist, Genre");
+
+        // open button
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Pick an MP3 file");
         chooser.getExtensionFilters().addAll(
@@ -36,11 +57,11 @@ public class mp3player extends Application {
             this.path = selectedFile.getAbsolutePath();
             this.sound = new Media(new File(path).toURI().toString());
             player = new MediaPlayer(sound);
+            edit.setDisable(this.path == null);
+
         });
-         
-        Button play = new Button("Play");
-        Button pause = new Button("Pause");
-        Button stop = new Button("Stop");
+        
+        // playback controls
         play.setOnAction(event -> {
             if (player == null) return;
             player.play();
@@ -53,12 +74,106 @@ public class mp3player extends Application {
             if (player == null) return;
             player.stop();
         });
-        // Play the audio
+        skip.setOnAction(event -> {
+            if (player == null) return;
+            if (index + 1 < plist.size()) {
+                index++;
+
+            }
+        });
+        rw.setOnAction(event -> {
+            if (player == null) return;
+
+        });
+        // edit system
+        boxesInfo.setVisible(false);
+        boxesInfo.setManaged(false);
+        nplaying.setVisible(false);
+        nplaying.setManaged(false);
+        
+        TextField title = new TextField();
+        title.setVisible(false);
+        title.setManaged(false);
+        TextField album = new TextField();
+        album.setVisible(false);
+        album.setManaged(false);
+        TextField artist = new TextField();
+        artist.setVisible(false);
+        artist.setManaged(false);
+        TextField genre = new TextField();
+        genre.setVisible(false);
+        genre.setManaged(false);
+
+        edit.setOnAction(event -> {
+           title.setVisible(true);
+           title.setManaged(true);
+           album.setVisible(true);
+           album.setManaged(true);
+           artist.setVisible(true);
+           artist.setManaged(true);
+           genre.setVisible(true);
+           genre.setManaged(true);
+           done.setVisible(true);
+           done.setManaged(true);
+           boxesInfo.setVisible(true);
+           boxesInfo.setManaged(true);
+        });
+        done.setVisible(false);
+        done.setManaged(false);
+        done.disableProperty().bind(
+            title.textProperty().isEmpty()
+        );
+        done.setOnAction(event -> {
+            title.setVisible(false);
+            title.setManaged(false); 
+            Dname = title.getText();
+            album.setVisible(false);
+            album.setManaged(false); 
+            Dalbum = album.getText();
+            artist.setVisible(false);
+            artist.setManaged(false); 
+            Dartist = artist.getText();
+            genre.setVisible(false);
+            genre.setManaged(false); 
+            Dgenre = genre.getText();
+            done.setVisible(false);
+            done.setManaged(false);
+            boxesInfo.setVisible(false);
+            boxesInfo.setManaged(false);
+            nplaying.setVisible(true);
+            nplaying.setManaged(true);
+            Song sng = new Song(Dname, Dalbum, Dartist, Dgenre, path);
+            plist.add(sng);
+            nplaying.setText("Now Playing: " + Dname);
+        });
+
+        
+        // Add everything to layout
         stage.setTitle("JavaFX MP3 player");
-        VBox base = new VBox(20);
-        base.getChildren().addAll(play, pause, stop, open);
-        stage.setScene(new Scene(base, 300, 250));
+        GridPane base = new GridPane();
+        base.setHgap(10);
+        base.setVgap(20);
+        base.add(open, 1, 1);
+        base.add(play, 1, 2);
+        base.add(pause, 1, 3);
+        base.add(stop, 1, 4);
+        base.add(skip, 1, 5);
+        base.add(rw, 1, 6);
+        base.add(nplaying, 2, 1);
+        base.add(edit, 2, 2);
+        base.add(boxesInfo, 2, 3);
+        base.add(title, 2, 4);
+        base.add(album, 2, 5);
+        base.add(artist, 2, 6);
+        base.add(genre, 2, 7);
+        base.add(done, 3, 1);
+
+        stage.setScene(new Scene(base, 400, 350));
         stage.show();
+    }
+
+    private static void playSong(int index) {
+        
     }
     public static void main(String[] args) {
         launch(args);
