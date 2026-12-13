@@ -4,8 +4,10 @@ import java.util.List;
 
 import javafx.application.Application;
 import javafx.util.Duration;
+import javafx.collections.FXCollections;
 import javafx.scene.Scene;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
@@ -14,6 +16,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ListView;
 // TO DO: Make skip/rewind work, view for playlist, save load playlists
 public class mp3player extends Application {
     private String path;
@@ -37,9 +40,11 @@ public class mp3player extends Application {
         edit.setDisable(true);
         Button skip = new Button("Skip");
         Button rw = new Button("Rewind");
+        Button viewplist = new Button("View Playlist");
         Label nplaying = new Label("Now Playing: " );
         Label boxesInfo = new Label("Boxes go: Title, Album, Artist, Genre");
         // Label helper = new Label("Nothing");
+
 
         // open button
         FileChooser chooser = new FileChooser();
@@ -49,9 +54,11 @@ public class mp3player extends Application {
         open.setOnAction(event -> {
             List <File> selectedFile = chooser.showOpenMultipleDialog(stage);
             if (selectedFile == null) {
+                if (player == null) {
                 player.stop();
                 player.dispose();
                 return;
+                }
             }
             if (this.player != null) {
                 player.stop();
@@ -162,7 +169,11 @@ public class mp3player extends Application {
             nplaying.setText("Now Playing: " + Dname);
         });
 
-        
+        // View playlist
+        viewplist.setOnAction(event -> {
+            plistWin();
+        });
+
         // Add everything to layout
         stage.setTitle("JavaFX MP3 player");
         GridPane base = new GridPane();
@@ -174,7 +185,7 @@ public class mp3player extends Application {
         base.add(stop, 1, 4);
         base.add(skip, 1, 5);
         base.add(rw, 1, 6);
-        base.add(nplaying, 2, 1);
+        base.add(viewplist, 2, 1);
         base.add(edit, 2, 2);
         base.add(boxesInfo, 2, 3);
         base.add(title, 2, 4);
@@ -200,7 +211,7 @@ public class mp3player extends Application {
         }
         if (song != null) {
             Song curSong = plist.get(index);
-            String uri = new File(curSong.getInfo('p')).toURI().toString();
+            String uri = new File(curSong.getPath()).toURI().toString();
             this.sound = new Media(uri);
             player = new MediaPlayer(sound);
             this.player.setOnEndOfMedia(() -> {
@@ -215,6 +226,21 @@ public class mp3player extends Application {
             });
             player.play();
         }
+    }
+    public void plistWin() {
+        Stage plistStage = new Stage();
+        plistStage.setTitle("Playlist Contents");
+        Button save = new Button("Save");
+        ListView<String> plistView = new ListView<>();
+        for (Song sng1 : plist) {
+            String data = sng1.getInfo();
+            plistView.getItems().add(data);
+            }
+            
+        VBox layout = new VBox(plistView);
+        Scene scene = new Scene(layout,300,250);
+        plistStage.setScene(scene);
+        plistStage.show();
     }
     public static void main(String[] args) {
         launch(args);

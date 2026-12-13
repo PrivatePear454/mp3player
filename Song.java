@@ -23,15 +23,16 @@ public class Song {
         }
     }
 
-
-    public String getInfo(char var) {
-        if (var == 't') return artist;
-        if (var == 'g') return genre;
-        if (var == 'l') return album;
-        if (var == 'n') return name;
-        if (var == 'p') return path;
-        else return null;
+    public String getPath() {
+        return path;
     }
+
+    public String getInfo() {
+        String raw = "%S, %S, %S, %S";
+        String data = String.format(raw, name, album, artist, genre);
+        return data;
+    }
+
     public void editSong(char var, String data) {
         String artist = null;
         String genre = null;
