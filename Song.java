@@ -1,3 +1,6 @@
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+
 public class Song {
     private String name = null;
     private String album = null;
@@ -11,7 +14,15 @@ public class Song {
         this.artist = artist;
         this.genre = genre;
         this.path = path;
+
+        try (PrintWriter writer = new PrintWriter("Songs.csv")) {
+            writer.printf("%S|%S|%S|%S|%S", this.name, this.album, this.artist, this.genre, this.path);
+        }
+        catch (FileNotFoundException e) {
+            System.err.println("File Write Error in ");
+        }
     }
+
 
     public String getInfo(char var) {
         if (var == 't') return artist;

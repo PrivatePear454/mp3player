@@ -1,7 +1,9 @@
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
 import javafx.application.Application;
+import javafx.util.Duration;
 import javafx.scene.Scene;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
@@ -12,8 +14,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-// needs to: take song object, write to csv, each csv is a playlist when saved
-// this needs to: have a view with play pause rewind skip stop also add song/playlist
+// TO DO: Make skip/rewind work, view for playlist, save load playlists
 public class mp3player extends Application {
     private String path;
     private MediaPlayer player;
@@ -22,7 +23,7 @@ public class mp3player extends Application {
     private String Dalbum;
     private String Dartist;
     private String Dgenre;
-    private int index;
+    private int index = 0;
     ArrayList<Song> plist = new ArrayList<>();
     @Override 
     public void start(Stage stage) {
@@ -38,29 +39,36 @@ public class mp3player extends Application {
         Button rw = new Button("Rewind");
         Label nplaying = new Label("Now Playing: " );
         Label boxesInfo = new Label("Boxes go: Title, Album, Artist, Genre");
+        // Label helper = new Label("Nothing");
 
         // open button
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Pick an MP3 file");
+        chooser.setTitle("Pick MP3 files");
         chooser.getExtensionFilters().addAll(
         new ExtensionFilter("MP3 files", "*.mp3"));
         open.setOnAction(event -> {
-            File selectedFile = chooser.showOpenDialog(stage);
+            List <File> selectedFile = chooser.showOpenMultipleDialog(stage);
             if (selectedFile == null) {
                 player.stop();
                 player.dispose();
+                return;
             }
             if (this.player != null) {
                 player.stop();
                 player.dispose();
             }
-            this.path = selectedFile.getAbsolutePath();
-            this.sound = new Media(new File(path).toURI().toString());
-            player = new MediaPlayer(sound);
+            
+            for (File file : selectedFile) {
+                this.path = file.getAbsolutePath();
+                Song sng = new Song(Dname, Dalbum, Dartist, Dgenre, path);
+                plist.add(sng);
+                // helper.setText(this.path);
+            }
+            index = 0;
+            playSong(index);
             edit.setDisable(this.path == null);
 
         });
-        
         // playback controls
         play.setOnAction(event -> {
             if (player == null) return;
@@ -78,12 +86,19 @@ public class mp3player extends Application {
             if (player == null) return;
             if (index + 1 < plist.size()) {
                 index++;
-
+                System.err.print(plist.size());
+                playSong(index);
             }
         });
         rw.setOnAction(event -> {
             if (player == null) return;
-
+            if (player.getCurrentTime().toSeconds() < 3) {
+                if (index > 0) {
+                    index--;
+                    playSong(index);
+                }
+            }
+            else player.seek(Duration.ZERO);
         });
         // edit system
         boxesInfo.setVisible(false);
@@ -143,7 +158,7 @@ public class mp3player extends Application {
             nplaying.setVisible(true);
             nplaying.setManaged(true);
             Song sng = new Song(Dname, Dalbum, Dartist, Dgenre, path);
-            plist.add(sng);
+            plist.set(this.index, sng);
             nplaying.setText("Now Playing: " + Dname);
         });
 
@@ -167,13 +182,39 @@ public class mp3player extends Application {
         base.add(artist, 2, 6);
         base.add(genre, 2, 7);
         base.add(done, 3, 1);
+        // base.add(helper, 1, 7);
 
         stage.setScene(new Scene(base, 400, 350));
         stage.show();
     }
 
-    private static void playSong(int index) {
-        
+    private void playSong(int index) {
+        if (player != null) {
+            player.stop();
+            player.dispose();            
+            }
+        Song song = plist.get(index);
+        if (song == null) {
+            player.stop();
+            player.dispose();
+        }
+        if (song != null) {
+            Song curSong = plist.get(index);
+            String uri = new File(curSong.getInfo('p')).toURI().toString();
+            this.sound = new Media(uri);
+            player = new MediaPlayer(sound);
+            this.player.setOnEndOfMedia(() -> {
+                if (index + 1 >= plist.size()) {
+                    this.index = 0;
+                    playSong(index);
+                }
+                else {
+                    this.index++;
+                    playSong(index);
+                }
+            });
+            player.play();
+        }
     }
     public static void main(String[] args) {
         launch(args);
