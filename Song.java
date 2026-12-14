@@ -10,9 +10,7 @@ public class Song {
         this.album = album;
         this.artist = artist;
         this.genre = genre;
-        this.path = path;
-
-        
+        this.path = path;   
     }
 
     public String getPath() {
@@ -20,7 +18,7 @@ public class Song {
     }
 
     public String getInfo() {
-        String raw = "%S,%S,%S,%S";
+        String raw = "%S|%S|%S|%S";
         String data = String.format(raw, name, album, artist, genre);
         return data;
     }

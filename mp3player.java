@@ -20,7 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ListView;
-// TO DO: load playlists   problems when loading after stuff is already going
+// TO DO: edit song info writes filename
 public class mp3player extends Application {
     private String path;
     private MediaPlayer player;
@@ -29,6 +29,7 @@ public class mp3player extends Application {
     private String Dalbum;
     private String Dartist;
     private String Dgenre;
+    private String currPath;
     private int index = 0;
     ArrayList<Song> plist = new ArrayList<>();
     @Override 
@@ -65,18 +66,18 @@ public class mp3player extends Application {
                 return;
                 }
             }
-            if (this.player != null) {
-                player.stop();
-                player.dispose();
-            }
             
             for (File file : selectedFile) {
                 this.path = file.getAbsolutePath();
-                Song sng = new Song(Dname, Dalbum, Dartist, Dgenre, path);
+                String title = file.getName();
+                Song sng = new Song(title, "Unknown", "Unkown", "Unkown", currPath);
                 plist.add(sng);
             }
-            index = 0;
-            playSong(index);
+            if (player == null) {
+                index = 0;
+                playSong(index);
+            }
+            
             edit.setDisable(this.path == null);
             num.setText("Songs in playlist: " + plist.size());
 
@@ -98,7 +99,6 @@ public class mp3player extends Application {
             if (player == null) return;
             if (index + 1 < plist.size()) {
                 index++;
-                System.err.print(plist.size());
                 playSong(index);
             }
         });
@@ -143,24 +143,22 @@ public class mp3player extends Application {
            boxesInfo.setVisible(true);
            boxesInfo.setManaged(true);
         });
+        
         done.setVisible(false);
         done.setManaged(false);
-        done.disableProperty().bind(
-            title.textProperty().isEmpty()
-        );
         done.setOnAction(event -> {
             title.setVisible(false);
-            title.setManaged(false); 
-            Dname = title.getText();
+            title.setManaged(false);
+            if (!(title.getText() == null)) Dname = title.getText();
             album.setVisible(false);
             album.setManaged(false); 
-            Dalbum = album.getText();
+            if (!(album.getText() == null)) Dalbum = album.getText();
             artist.setVisible(false);
             artist.setManaged(false); 
-            Dartist = artist.getText();
+            if (!(artist.getText() == null)) Dartist = artist.getText();
             genre.setVisible(false);
             genre.setManaged(false); 
-            Dgenre = genre.getText();
+            if (!(genre.getText() == null)) Dgenre = genre.getText();
             done.setVisible(false);
             done.setManaged(false);
             boxesInfo.setVisible(false);
@@ -207,22 +205,23 @@ public class mp3player extends Application {
             }
         Song song = plist.get(index);
         if (song == null) {
-            player.stop();
-            player.dispose();
+            return;
         }
         if (song != null) {
             Song curSong = plist.get(index);
-            String uri = new File(curSong.getPath()).toURI().toString();
+            File file = new File(curSong.getPath()); 
+            String uri = file.toURI().toString();
+            currPath = file.getPath();
             this.sound = new Media(uri);
             player = new MediaPlayer(sound);
             this.player.setOnEndOfMedia(() -> {
-                if (index + 1 >= plist.size()) {
+                if (this.index + 1 >= plist.size()) {
                     this.index = 0;
-                    playSong(index);
+                    playSong(this.index);
                 }
                 else {
                     this.index++;
-                    playSong(index);
+                    playSong(this.index);
                 }
             });
             player.play();
@@ -251,7 +250,7 @@ public class mp3player extends Application {
                     try (PrintWriter writer = new PrintWriter(n)) {
                         writer.println("Name,Album,Artist,Genre,Path");
                         for (Song sng2 : plist) {
-                            writer.println(sng2.getInfo() + "," + sng2.getPath());
+                            writer.println(sng2.getInfo() + "|" + sng2.getPath());
                         }
                     }
                     catch (FileNotFoundException e) {
@@ -268,10 +267,12 @@ public class mp3player extends Application {
         });
         load.setOnAction(event -> {   //Load from csv, want to make it update view
             info.setVisible(false);
-            info.setVisible(false);
+            info.setManaged(false);
             name.setVisible(true);
             name.setManaged(true);
             name.setOnAction(event1 -> {
+                plist.clear();
+                index = 0;
                 File file = new File(name.getText());
                 try (Scanner scan = new Scanner(file)) {
                     if (!(scan.hasNextLine())) return;
@@ -279,7 +280,7 @@ public class mp3player extends Application {
                     plist.clear();
                     while (scan.hasNextLine()) {
                         String rawdata = scan.nextLine();
-                        String[] snginfo = rawdata.split(",");
+                        String[] snginfo = rawdata.split("\\|");
                         Song sng = new Song(snginfo[0], snginfo[1], snginfo[2], snginfo[3], snginfo[4]);
                         plist.add(sng);
                     }
@@ -293,12 +294,18 @@ public class mp3player extends Application {
                 info.setText("Loaded " + name.getText());
                 info.setVisible(true);
                 info.setManaged(true);
+                if (!(player == null)) {
+                    player.stop();
+                    player.dispose();
+                }
+                playSong(index);
+
             });
         });
         ListView<String> plistView = new ListView<>();
         for (Song sng1 : plist) {
             String data = sng1.getInfo();
-            plistView.getItems().add(data + sng1.getPath());
+            plistView.getItems().add(data + "|" + sng1.getPath());
             }        
 
         HBox layout2 = new HBox(save, name, info, load);
@@ -311,3 +318,6 @@ public class mp3player extends Application {
         launch(args);
     }
 }
+
+// AI Disclaimer: An Artifical General Intelligence (AGI) model was used to aid in the learning
+// of JavaFX and for debugging purposes. All code was written and verified by me, a human.
