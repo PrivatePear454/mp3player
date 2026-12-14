@@ -55,7 +55,7 @@ public void saveList(File fname) {      // name, artist, genre, album, filename
         }
         catch (FileNotFoundException e) {
             System.err.println("File Write Error in " + fname);
-        }
+}
 }
 }
 public static void main(String[] args) {
