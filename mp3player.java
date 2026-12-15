@@ -25,13 +25,16 @@ public class mp3player extends Application {
     private String path;
     private MediaPlayer player;
     private Media sound;
-    private String Dname;
-    private String Dalbum;
-    private String Dartist;
-    private String Dgenre;
-    private String currPath;
+    private String Dname = "Unknown";
+    private String Dalbum = "Unknown";
+    private String Dartist = "Unknown";
+    private String Dgenre = "Unknown";
+    private String currPath = "Unknown";
     private int index = 0;
     ArrayList<Song> plist = new ArrayList<>();
+    Label nPlaying = new Label("Now Playing: ");
+    Label num = new Label("Songs in playlist: 0");
+    Button edit = new Button("Edit song info");
     @Override 
     public void start(Stage stage) {
         // new visual stuff goes here
@@ -40,14 +43,12 @@ public class mp3player extends Application {
         Button pause = new Button("Pause");
         Button stop = new Button("Stop");
         Button done = new Button("Done");
-        Button edit = new Button("Edit song info");
         edit.setDisable(true);
         Button skip = new Button("Skip");
         Button rw = new Button("Rewind");
         Button viewplist = new Button("View Playlist");
         Label boxesInfo = new Label("Boxes go: Title, Album, Artist, Genre");
-        Label num = new Label("Songs in playlist: 0");
-
+        nPlaying.setMaxWidth(175);
 
         // open button
         FileChooser chooser = new FileChooser();
@@ -70,10 +71,12 @@ public class mp3player extends Application {
             for (File file : selectedFile) {
                 this.path = file.getAbsolutePath();
                 String title = file.getName();
-                Song sng = new Song(title, "Unknown", "Unkown", "Unkown", currPath);
+                Song sng = new Song(title, "Unknown", "Unkown", "Unkown", path);
                 plist.add(sng);
             }
             if (player == null) {
+                Song first = plist.get(0);
+                currPath = first.getPath();
                 index = 0;
                 playSong(index);
             }
@@ -99,6 +102,10 @@ public class mp3player extends Application {
             if (player == null) return;
             if (index + 1 < plist.size()) {
                 index++;
+                playSong(index);
+            }
+            else {
+                index = 0;
                 playSong(index);
             }
         });
@@ -149,21 +156,37 @@ public class mp3player extends Application {
         done.setOnAction(event -> {
             title.setVisible(false);
             title.setManaged(false);
-            if (!(title.getText() == null)) Dname = title.getText();
+            if (!(title.getText().isBlank())) { 
+                Dname = title.getText();
+                Dname = Dname.replace("|", "I");
+                if(Dname.equals("")) Dname = "I";
+            }
             album.setVisible(false);
             album.setManaged(false); 
-            if (!(album.getText() == null)) Dalbum = album.getText();
+            if (!(album.getText().isBlank())) {
+                Dalbum = album.getText();
+                Dalbum = Dalbum.replace("|", "I");
+                if(Dalbum.equals("")) Dalbum = "I";
+            }
             artist.setVisible(false);
             artist.setManaged(false); 
-            if (!(artist.getText() == null)) Dartist = artist.getText();
+            if (!(artist.getText().isBlank())) {
+                Dartist = artist.getText();
+                Dartist = Dartist.replace("|", "I");
+                if(Dartist.equals("")) Dartist = "I";
+            }
             genre.setVisible(false);
             genre.setManaged(false); 
-            if (!(genre.getText() == null)) Dgenre = genre.getText();
+            if (!(genre.getText().isBlank())) {
+                Dgenre = genre.getText();
+                Dgenre = Dgenre.replace("|", "I");
+                if(Dgenre.equals("")) Dgenre = "I";
+            }
             done.setVisible(false);
             done.setManaged(false);
             boxesInfo.setVisible(false);
             boxesInfo.setManaged(false);
-            Song sng = new Song(Dname, Dalbum, Dartist, Dgenre, path);
+            Song sng = new Song(Dname, Dalbum, Dartist, Dgenre, currPath);
             plist.set(this.index, sng);
         });
 
@@ -192,9 +215,10 @@ public class mp3player extends Application {
         base.add(artist, 2, 6);
         base.add(genre, 2, 7);
         base.add(done, 3, 1);
+        base.add(nPlaying, 3, 1);
         base.add(num, 3, 2);
 
-        stage.setScene(new Scene(base, 400, 350));
+        stage.setScene(new Scene(base, 500, 350));
         stage.show();
     }
 
@@ -209,9 +233,9 @@ public class mp3player extends Application {
         }
         if (song != null) {
             Song curSong = plist.get(index);
-            File file = new File(curSong.getPath()); 
-            String uri = file.toURI().toString();
-            currPath = file.getPath();
+            File file1 = new File(curSong.getPath()); 
+            String uri = file1.toURI().toString();
+            currPath = file1.getPath();
             this.sound = new Media(uri);
             player = new MediaPlayer(sound);
             this.player.setOnEndOfMedia(() -> {
@@ -222,8 +246,10 @@ public class mp3player extends Application {
                 else {
                     this.index++;
                     playSong(this.index);
+
                 }
             });
+            nPlaying.setText(file1.getName());
             player.play();
         }
     }
@@ -238,6 +264,14 @@ public class mp3player extends Application {
         TextField name = new TextField();
         name.setVisible(false);
         name.setManaged(false);
+
+        ListView<String> plistView = new ListView<>();
+        for (Song sng1 : plist) {
+            String data = sng1.getInfo();
+            plistView.getItems().add(data + "|" + sng1.getPath());
+        }        
+
+
         save.setOnAction(event -> {
             info.setVisible(false);
             info.setManaged(false);
@@ -257,16 +291,16 @@ public class mp3player extends Application {
                         System.err.println("File Write Error in ");
                     }
 
-                    info.setText("Saved to " + n);
                     name.setVisible(false);
                     name.setManaged(false);
+                    info.setText("Saved to " + n);
                     info.setVisible(true);
                     info.setVisible(true);
             });
             
         });
         load.setOnAction(event -> {   //Load from csv, want to make it update view
-            info.setVisible(false);
+            info.setVisible(false);     // unblock edit song
             info.setManaged(false);
             name.setVisible(true);
             name.setManaged(true);
@@ -284,11 +318,13 @@ public class mp3player extends Application {
                         Song sng = new Song(snginfo[0], snginfo[1], snginfo[2], snginfo[3], snginfo[4]);
                         plist.add(sng);
                     }
+                    edit.setDisable(false);
                 }
                 catch (FileNotFoundException e) {
                     System.err.println("File load error");
                     return;
                 }
+
                 name.setVisible(false);
                 name.setManaged(false);
                 info.setText("Loaded " + name.getText());
@@ -299,14 +335,16 @@ public class mp3player extends Application {
                     player.dispose();
                 }
                 playSong(index);
-
+                plistView.getItems().clear();
+                for (Song sng1 : plist) {
+                    String data = sng1.getInfo();
+                    plistView.getItems().add(data + "|" + sng1.getPath());
+                } 
+                plistView.refresh();
+                num.setText("Songs in Playlist: " + plist.size());
             });
+            
         });
-        ListView<String> plistView = new ListView<>();
-        for (Song sng1 : plist) {
-            String data = sng1.getInfo();
-            plistView.getItems().add(data + "|" + sng1.getPath());
-            }        
 
         HBox layout2 = new HBox(save, name, info, load);
         VBox layout1 = new VBox(plistView, layout2);

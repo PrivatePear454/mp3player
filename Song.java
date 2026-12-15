@@ -23,22 +23,22 @@ public class Song {
         return data;
     }
 
-    public void editSong(char var, String data) {
-        String artist = null;
-        String genre = null;
-        String album = null;
-        String name = null;
-        if (var == 't') {
-            artist = data;
-        }
-        if (var == 'g') {
-            genre = data;
-        }
-        if (var == 'l') {
-            album = data;
-        }
-        if (var == 'n') {
-            name = data;  
-        }
-    } 
+    // public void editSong(char var, String data) {
+    //     String artist = null;
+    //     String genre = null;
+    //     String album = null;
+    //     String name = null;
+    //     if (var == 't') {
+    //         artist = data;
+    //     }
+    //     if (var == 'g') {
+    //         genre = data;
+    //     }
+    //     if (var == 'l') {
+    //         album = data;
+    //     }
+    //     if (var == 'n') {
+    //         name = data;  
+    //     }
+    // } 
 }
